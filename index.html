@@ -61,7 +61,7 @@
     }
 
     body.chroma-active .dream-recipe-tag,
-    body.chroma-active .input-hint {
+    body.chroma-active .input-header-guide {
       color: #9ca3af;
     }
 
@@ -100,13 +100,13 @@
 
     .toolbar-group {
       display: flex;
-      gap: 6px;
+      gap: 5px;
       align-items: center;
       justify-content: space-between;
     }
 
     .btn {
-      padding: 5px 10px;
+      padding: 5px 9px;
       font-size: 12px;
       font-weight: 600;
       border: 1px solid #e2e8f0;
@@ -115,10 +115,23 @@
       color: #4a5568;
       cursor: pointer;
       transition: all 0.15s ease;
+      white-space: nowrap;
     }
 
     .btn:hover {
       background: #f7fafc;
+    }
+
+    .btn-stack {
+      background: #f3e8ff;
+      color: #6b21a8;
+      border-color: #d8b4fe;
+    }
+
+    .btn-stack.active {
+      background: #6b21a8;
+      color: #ffffff;
+      border-color: #6b21a8;
     }
 
     .btn-chroma-green { background: #10b981; color: white; border: none; }
@@ -214,12 +227,6 @@
       flex-shrink: 0;
     }
 
-    .input-wrapper {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-    }
-
     .slash-divider {
       font-size: 13px;
       font-weight: 700;
@@ -285,7 +292,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 6px 10px;
+      padding: 7px 10px;
       border-radius: 6px;
       border: 1px solid var(--border-color);
     }
@@ -316,8 +323,9 @@
     body.chroma-active .mat-red .mat-name { color: #feb2b2; }
 
     .mat-count {
-      font-size: 15px;
+      font-size: 14px;
       font-weight: 800;
+      text-align: right;
     }
 
     .hide { display: none !important; }
@@ -334,6 +342,7 @@
       <button class="btn" onclick="resetChroma()">기본</button>
     </div>
     <div class="toolbar-group">
+      <button class="btn btn-stack" id="toggleStackBtn" onclick="toggleStackMode()">표기: 개</button>
       <button class="btn" id="toggleInputsBtn" onclick="toggleInputs()">입력창 숨기기</button>
       <button class="btn" onclick="resetAll()">초기화</button>
     </div>
@@ -485,6 +494,27 @@
     };
 
     const DREAM_KEYS = ['happy', 'fear', 'adventure', 'fantasy', 'luck', 'perfect'];
+    const STACK_SIZE = 64;
+    let isStackMode = false;
+
+    function formatAmount(count) {
+      if (!isStackMode) {
+        return count.toLocaleString();
+      }
+      if (count === 0) {
+        return '0';
+      }
+      const stacks = Math.floor(count / STACK_SIZE);
+      const remainder = count % STACK_SIZE;
+
+      if (stacks > 0 && remainder > 0) {
+        return `${stacks.toLocaleString()}셋 ${remainder}개`;
+      } else if (stacks > 0) {
+        return `${stacks.toLocaleString()}셋`;
+      } else {
+        return `${remainder}개`;
+      }
+    }
 
     function calculate() {
       const getVal = (id) => Math.max(0, parseInt(document.getElementById(id).value) || 0);
@@ -514,11 +544,24 @@
         totalRed    += remaining * RECIPES[key].red;
       });
 
-      document.getElementById('res_orange').innerText = totalOrange.toLocaleString();
-      document.getElementById('res_green').innerText = totalGreen.toLocaleString();
-      document.getElementById('res_blue').innerText = totalBlue.toLocaleString();
-      document.getElementById('res_red').innerText = totalRed.toLocaleString();
+      document.getElementById('res_orange').innerText = formatAmount(totalOrange);
+      document.getElementById('res_green').innerText = formatAmount(totalGreen);
+      document.getElementById('res_blue').innerText = formatAmount(totalBlue);
+      document.getElementById('res_red').innerText = formatAmount(totalRed);
       document.getElementById('totalDreamCount').innerText = '남은 꿈 총 ' + totalRemainingDreams.toLocaleString() + '개';
+    }
+
+    function toggleStackMode() {
+      isStackMode = !isStackMode;
+      const btn = document.getElementById('toggleStackBtn');
+      if (isStackMode) {
+        btn.innerText = '표기: 셋(64개)';
+        btn.classList.add('active');
+      } else {
+        btn.innerText = '표기: 개';
+        btn.classList.remove('active');
+      }
+      calculate();
     }
 
     function setChroma(color) {
