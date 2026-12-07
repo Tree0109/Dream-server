@@ -13,6 +13,8 @@
       --border-color: #e2e8f0;
       --shadow-color: rgba(147, 51, 234, 0.08);
       --chroma-bg: transparent;
+      --accent-purple: #6b21a8;
+      --accent-bg: #f3e8ff;
     }
 
     * {
@@ -58,12 +60,13 @@
       color: #f3f4f6;
     }
 
-    body.chroma-active .dream-recipe-tag {
+    body.chroma-active .dream-recipe-tag,
+    body.chroma-active .input-hint {
       color: #9ca3af;
     }
 
-    body.chroma-active .dream-input-group label {
-      color: #d1d5db;
+    body.chroma-active .slash-divider {
+      color: #6b7280;
     }
 
     body.chroma-active input[type="number"] {
@@ -72,9 +75,19 @@
       color: #ffffff;
     }
 
+    body.chroma-active .remain-badge {
+      background: rgba(168, 85, 247, 0.25);
+      color: #e9d5ff;
+    }
+
+    body.chroma-active .remain-badge.done {
+      background: rgba(16, 185, 129, 0.2);
+      color: #6ee7b7;
+    }
+
     .top-bar {
       width: 100%;
-      max-width: 380px;
+      max-width: 400px;
       display: flex;
       flex-direction: column;
       gap: 8px;
@@ -114,7 +127,7 @@
 
     .main-container {
       width: 100%;
-      max-width: 380px;
+      max-width: 400px;
       display: flex;
       flex-direction: column;
       gap: 10px;
@@ -122,6 +135,16 @@
       padding: 14px;
       border-radius: 14px;
       box-shadow: 0 4px 16px var(--shadow-color);
+    }
+
+    .input-header-guide {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0 4px 2px 4px;
+      font-size: 11px;
+      color: var(--text-sub);
+      font-weight: 600;
     }
 
     .vertical-layout {
@@ -135,46 +158,88 @@
       background: #ffffff;
       border: 1px solid var(--border-color);
       border-radius: 8px;
-      padding: 8px 12px;
+      padding: 8px 10px;
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 8px;
     }
 
     .dream-info {
       display: flex;
       flex-direction: column;
-      gap: 2px;
+      gap: 3px;
+      min-width: 0;
+    }
+
+    .dream-title-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
     }
 
     .dream-title {
       font-size: 13px;
       font-weight: 700;
-      display: flex;
-      align-items: center;
-      gap: 5px;
+      white-space: nowrap;
+    }
+
+    .remain-badge {
+      font-size: 10px;
+      font-weight: 700;
+      background: var(--accent-bg);
+      color: var(--accent-purple);
+      padding: 1px 6px;
+      border-radius: 10px;
+      white-space: nowrap;
+    }
+
+    .remain-badge.done {
+      background: #d1fae5;
+      color: #065f46;
     }
 
     .dream-recipe-tag {
       font-size: 10px;
       color: var(--text-sub);
       font-weight: 500;
+      white-space: nowrap;
     }
 
+    /* 제출 / 목표 입력 영역 */
     .dream-input-group {
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .input-wrapper {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .slash-divider {
+      font-size: 13px;
+      font-weight: 700;
+      color: #a0aec0;
+      user-select: none;
     }
 
     input[type="number"] {
-      width: 70px;
-      padding: 4px 8px;
-      font-size: 13px;
+      width: 56px;
+      padding: 4px 5px;
+      font-size: 12px;
       font-weight: 700;
       border: 1px solid var(--border-color);
       border-radius: 6px;
       text-align: right;
+    }
+
+    input[type="number"]:focus {
+      outline: none;
+      border-color: #805ad5;
     }
 
     /* 세로 결과 영역 */
@@ -276,69 +341,104 @@
 
   <div class="main-container">
     <div class="vertical-layout" id="inputGrid">
+      <div class="input-header-guide">
+        <span>꿈 종류 및 남은 수량</span>
+        <span style="padding-right: 10px;">제출한 양 / 총 필요량</span>
+      </div>
+
       <!-- 행복꿈 -->
       <div class="dream-card">
         <div class="dream-info">
-          <span class="dream-title">☀️ 행복꿈</span>
+          <div class="dream-title-row">
+            <span class="dream-title">☀️ 행복꿈</span>
+            <span class="remain-badge" id="rem_happy">남음 0</span>
+          </div>
           <span class="dream-recipe-tag">행복 4 · 여유 2 · 용기 2</span>
         </div>
         <div class="dream-input-group">
-          <input type="number" id="dream_happy" value="0" min="0" oninput="calculate()">
+          <input type="number" id="sub_happy" value="0" min="0" placeholder="제출" title="제출한 양" oninput="calculate()">
+          <span class="slash-divider">/</span>
+          <input type="number" id="req_happy" value="0" min="0" placeholder="필요" title="총 필요한 양" oninput="calculate()">
         </div>
       </div>
 
       <!-- 공포꿈 -->
       <div class="dream-card">
         <div class="dream-info">
-          <span class="dream-title">👻 공포꿈</span>
+          <div class="dream-title-row">
+            <span class="dream-title">👻 공포꿈</span>
+            <span class="remain-badge" id="rem_fear">남음 0</span>
+          </div>
           <span class="dream-recipe-tag">여유 4 · 모험 2 · 용기 6</span>
         </div>
         <div class="dream-input-group">
-          <input type="number" id="dream_fear" value="0" min="0" oninput="calculate()">
+          <input type="number" id="sub_fear" value="0" min="0" placeholder="제출" title="제출한 양" oninput="calculate()">
+          <span class="slash-divider">/</span>
+          <input type="number" id="req_fear" value="0" min="0" placeholder="필요" title="총 필요한 양" oninput="calculate()">
         </div>
       </div>
 
       <!-- 모험꿈 -->
       <div class="dream-card">
         <div class="dream-info">
-          <span class="dream-title">🧭 모험꿈</span>
+          <div class="dream-title-row">
+            <span class="dream-title">🧭 모험꿈</span>
+            <span class="remain-badge" id="rem_adventure">남음 0</span>
+          </div>
           <span class="dream-recipe-tag">행복 2 · 모험 6 · 용기 2</span>
         </div>
         <div class="dream-input-group">
-          <input type="number" id="dream_adventure" value="0" min="0" oninput="calculate()">
+          <input type="number" id="sub_adventure" value="0" min="0" placeholder="제출" title="제출한 양" oninput="calculate()">
+          <span class="slash-divider">/</span>
+          <input type="number" id="req_adventure" value="0" min="0" placeholder="필요" title="총 필요한 양" oninput="calculate()">
         </div>
       </div>
 
       <!-- 환상꿈 -->
       <div class="dream-card">
         <div class="dream-info">
-          <span class="dream-title">👁️ 환상꿈</span>
+          <div class="dream-title-row">
+            <span class="dream-title">👁️ 환상꿈</span>
+            <span class="remain-badge" id="rem_fantasy">남음 0</span>
+          </div>
           <span class="dream-recipe-tag">행복 5 · 여유 3 · 용기 2</span>
         </div>
         <div class="dream-input-group">
-          <input type="number" id="dream_fantasy" value="0" min="0" oninput="calculate()">
+          <input type="number" id="sub_fantasy" value="0" min="0" placeholder="제출" title="제출한 양" oninput="calculate()">
+          <span class="slash-divider">/</span>
+          <input type="number" id="req_fantasy" value="0" min="0" placeholder="필요" title="총 필요한 양" oninput="calculate()">
         </div>
       </div>
 
       <!-- 행운꿈 -->
       <div class="dream-card">
         <div class="dream-info">
-          <span class="dream-title">🍀 행운꿈</span>
+          <div class="dream-title-row">
+            <span class="dream-title">🍀 행운꿈</span>
+            <span class="remain-badge" id="rem_luck">남음 0</span>
+          </div>
           <span class="dream-recipe-tag">행복 5 · 여유 1 · 모험 3 · 용기 6</span>
         </div>
         <div class="dream-input-group">
-          <input type="number" id="dream_luck" value="0" min="0" oninput="calculate()">
+          <input type="number" id="sub_luck" value="0" min="0" placeholder="제출" title="제출한 양" oninput="calculate()">
+          <span class="slash-divider">/</span>
+          <input type="number" id="req_luck" value="0" min="0" placeholder="필요" title="총 필요한 양" oninput="calculate()">
         </div>
       </div>
 
       <!-- 완벽꿈 -->
       <div class="dream-card">
         <div class="dream-info">
-          <span class="dream-title">👑 완벽꿈</span>
+          <div class="dream-title-row">
+            <span class="dream-title">👑 완벽꿈</span>
+            <span class="remain-badge" id="rem_perfect">남음 0</span>
+          </div>
           <span class="dream-recipe-tag">행복 10 · 여유 10 · 모험 10 · 용기 10</span>
         </div>
         <div class="dream-input-group">
-          <input type="number" id="dream_perfect" value="0" min="0" oninput="calculate()">
+          <input type="number" id="sub_perfect" value="0" min="0" placeholder="제출" title="제출한 양" oninput="calculate()">
+          <span class="slash-divider">/</span>
+          <input type="number" id="req_perfect" value="0" min="0" placeholder="필요" title="총 필요한 양" oninput="calculate()">
         </div>
       </div>
     </div>
@@ -346,8 +446,8 @@
     <!-- 결과 세로 슬림 바 -->
     <div class="result-card">
       <div class="result-header">
-        <h2>💎 필요 재료 총합</h2>
-        <span class="total-badge" id="totalDreamCount">총 0개</span>
+        <h2>💎 남은 필요 재료 총합</h2>
+        <span class="total-badge" id="totalDreamCount">남은 꿈 총 0개</span>
       </div>
 
       <div class="material-grid">
@@ -384,34 +484,41 @@
       perfect:   { orange: 10, green: 10, blue: 10, red: 10 }
     };
 
+    const DREAM_KEYS = ['happy', 'fear', 'adventure', 'fantasy', 'luck', 'perfect'];
+
     function calculate() {
       const getVal = (id) => Math.max(0, parseInt(document.getElementById(id).value) || 0);
 
-      const counts = {
-        happy: getVal('dream_happy'),
-        fear: getVal('dream_fear'),
-        adventure: getVal('dream_adventure'),
-        fantasy: getVal('dream_fantasy'),
-        luck: getVal('dream_luck'),
-        perfect: getVal('dream_perfect')
-      };
-
       let totalOrange = 0, totalGreen = 0, totalBlue = 0, totalRed = 0;
-      let totalDreams = 0;
+      let totalRemainingDreams = 0;
 
-      for (const [key, count] of Object.entries(counts)) {
-        totalDreams += count;
-        totalOrange += count * RECIPES[key].orange;
-        totalGreen  += count * RECIPES[key].green;
-        totalBlue   += count * RECIPES[key].blue;
-        totalRed    += count * RECIPES[key].red;
-      }
+      DREAM_KEYS.forEach(key => {
+        const submitted = getVal('sub_' + key);
+        const required = getVal('req_' + key);
+        const remaining = Math.max(0, required - submitted);
+
+        // 개별 꿈 남은 수량 배지 업데이트
+        const remBadge = document.getElementById('rem_' + key);
+        if (required > 0 && remaining === 0) {
+          remBadge.innerText = '완료';
+          remBadge.classList.add('done');
+        } else {
+          remBadge.innerText = '남음 ' + remaining.toLocaleString();
+          remBadge.classList.remove('done');
+        }
+
+        totalRemainingDreams += remaining;
+        totalOrange += remaining * RECIPES[key].orange;
+        totalGreen  += remaining * RECIPES[key].green;
+        totalBlue   += remaining * RECIPES[key].blue;
+        totalRed    += remaining * RECIPES[key].red;
+      });
 
       document.getElementById('res_orange').innerText = totalOrange.toLocaleString();
       document.getElementById('res_green').innerText = totalGreen.toLocaleString();
       document.getElementById('res_blue').innerText = totalBlue.toLocaleString();
       document.getElementById('res_red').innerText = totalRed.toLocaleString();
-      document.getElementById('totalDreamCount').innerText = '총 ' + totalDreams.toLocaleString() + '개';
+      document.getElementById('totalDreamCount').innerText = '남은 꿈 총 ' + totalRemainingDreams.toLocaleString() + '개';
     }
 
     function setChroma(color) {
@@ -437,8 +544,9 @@
     }
 
     function resetAll() {
-      ['dream_happy', 'dream_fear', 'dream_adventure', 'dream_fantasy', 'dream_luck', 'dream_perfect'].forEach(id => {
-        document.getElementById(id).value = 0;
+      DREAM_KEYS.forEach(key => {
+        document.getElementById('sub_' + key).value = 0;
+        document.getElementById('req_' + key).value = 0;
       });
       calculate();
     }
