@@ -87,7 +87,7 @@
 
     .top-bar {
       width: 100%;
-      max-width: 440px;
+      max-width: 390px;
       display: flex;
       flex-direction: column;
       gap: 8px;
@@ -140,7 +140,7 @@
 
     .main-container {
       width: 100%;
-      max-width: 440px;
+      max-width: 390px;
       display: flex;
       flex-direction: column;
       gap: 10px;
@@ -235,7 +235,7 @@
     }
 
     input[type="number"] {
-      width: 58px;
+      width: 56px;
       padding: 4px 5px;
       font-size: 12px;
       font-weight: 700;
@@ -257,7 +257,7 @@
       padding: 12px;
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 8px;
       margin-top: 4px;
     }
 
@@ -282,24 +282,20 @@
       border-radius: 12px;
     }
 
-    /* 일자(한 줄) 배치 */
+    /* 세로(1열) 일자 배치 */
     .material-grid {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
+      display: flex;
+      flex-direction: column;
       gap: 6px;
     }
 
     .material-item {
       display: flex;
-      flex-direction: column;
       align-items: center;
-      justify-content: center;
-      gap: 3px;
-      padding: 8px 4px;
+      justify-content: space-between;
+      padding: 7px 12px;
       border-radius: 7px;
       border: 1px solid var(--border-color);
-      text-align: center;
-      min-width: 0;
     }
 
     .mat-orange { background: #fffaf0; border-color: #feebc8; }
@@ -313,9 +309,8 @@
     body.chroma-active .mat-red { background: rgba(229, 62, 62, 0.15); border-color: #e53e3e; }
 
     .mat-name {
-      font-size: 12px;
+      font-size: 13px;
       font-weight: 800;
-      white-space: nowrap;
     }
 
     .mat-orange .mat-name { color: #dd6b20; }
@@ -329,10 +324,9 @@
     body.chroma-active .mat-red .mat-name { color: #feb2b2; }
 
     .mat-count {
-      font-size: 12px;
+      font-size: 14px;
       font-weight: 800;
-      line-height: 1.25;
-      word-break: keep-all;
+      text-align: right;
     }
 
     .hide { display: none !important; }
