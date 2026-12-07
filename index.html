@@ -87,7 +87,7 @@
 
     .top-bar {
       width: 100%;
-      max-width: 400px;
+      max-width: 440px;
       display: flex;
       flex-direction: column;
       gap: 8px;
@@ -140,7 +140,7 @@
 
     .main-container {
       width: 100%;
-      max-width: 400px;
+      max-width: 440px;
       display: flex;
       flex-direction: column;
       gap: 10px;
@@ -235,7 +235,7 @@
     }
 
     input[type="number"] {
-      width: 56px;
+      width: 58px;
       padding: 4px 5px;
       font-size: 12px;
       font-weight: 700;
@@ -249,7 +249,7 @@
       border-color: #805ad5;
     }
 
-    /* 세로 결과 영역 */
+    /* 결과 영역 */
     .result-card {
       background: #ffffff;
       border: 1px solid var(--border-color);
@@ -282,19 +282,24 @@
       border-radius: 12px;
     }
 
+    /* 일자(한 줄) 배치 */
     .material-grid {
       display: grid;
-      grid-template-columns: repeat(2, 1fr);
+      grid-template-columns: repeat(4, 1fr);
       gap: 6px;
     }
 
     .material-item {
       display: flex;
+      flex-direction: column;
       align-items: center;
-      justify-content: space-between;
-      padding: 7px 10px;
-      border-radius: 6px;
+      justify-content: center;
+      gap: 3px;
+      padding: 8px 4px;
+      border-radius: 7px;
       border: 1px solid var(--border-color);
+      text-align: center;
+      min-width: 0;
     }
 
     .mat-orange { background: #fffaf0; border-color: #feebc8; }
@@ -308,8 +313,9 @@
     body.chroma-active .mat-red { background: rgba(229, 62, 62, 0.15); border-color: #e53e3e; }
 
     .mat-name {
-      font-size: 13px;
+      font-size: 12px;
       font-weight: 800;
+      white-space: nowrap;
     }
 
     .mat-orange .mat-name { color: #dd6b20; }
@@ -323,9 +329,10 @@
     body.chroma-active .mat-red .mat-name { color: #feb2b2; }
 
     .mat-count {
-      font-size: 14px;
+      font-size: 12px;
       font-weight: 800;
-      text-align: right;
+      line-height: 1.25;
+      word-break: keep-all;
     }
 
     .hide { display: none !important; }
@@ -452,7 +459,7 @@
       </div>
     </div>
 
-    <!-- 결과 세로 슬림 바 -->
+    <!-- 결과 영역 -->
     <div class="result-card">
       <div class="result-header">
         <h2>💎 남은 필요 재료 총합</h2>
@@ -527,7 +534,6 @@
         const required = getVal('req_' + key);
         const remaining = Math.max(0, required - submitted);
 
-        // 개별 꿈 남은 수량 배지 업데이트
         const remBadge = document.getElementById('rem_' + key);
         if (required > 0 && remaining === 0) {
           remBadge.innerText = '완료';
