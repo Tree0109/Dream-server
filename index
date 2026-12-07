@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>꿈 재료 통합 계산기</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts (Gowun Batang / Noto Sans KR) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Noto+Sans+KR:wght@400;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        body {
+            font-family: 'Noto Sans KR', 'Gowun Dodum', sans-serif;
+            background: linear-gradient(135deg, #e0c3fc 0%, #8ec5fc 100%);
+            min-height: 100vh;
+            transition: background 0.3s ease;
+        }
+        .chroma-green {
+            background: #00FF00 !important;
+        }
+        .chroma-blue {
+            background: #0000FF !important;
+        }
+        .chroma-black {
+            background: #000000 !important;
+        }
+        .chroma-text-shadow {
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.8), -1px -1px 2px rgba(0,0,0,0.8);
+        }
+        .dream-card {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(10px);
+            border: 2px solid rgba(255, 255, 255, 0.6);
+            transition: all 0.25s ease-in-out;
+        }
+        .dream-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px -5px rgba(139, 92, 246, 0.3);
+        }
+        .summary-card {
+            background: linear-gradient(145deg, rgba(255, 255, 255, 0.95), rgba(243, 232, 255, 0.95));
+            border: 2px solid #c084fc;
+        }
+        .color-orange { color: #f97316; }
+        .bg-orange-soft { background-color: #fff7ed; border-color: #ffedd5; }
+        .color-green { color: #10b981; }
+        .bg-green-soft { background-color: #ecfdf5; border-color: #d1fae5; }
+        .color-blue { color: #3b82f6; }
+        .bg-blue-soft { background-color: #eff6ff; border-color: #dbeafe; }
+        .color-red { color: #ef4444; }
+        .bg-red-soft { background-color: #fef2f2; border-color: #fee2e2; }
+
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.3);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(168, 85, 247, 0.5);
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body class="p-3 md:p-6 text-slate-800 flex flex-col justify-between">
+
+    <div class="max-w-6xl mx-auto w-full">
+        <!-- Header -->
+        <header class="text-center mb-6 md:mb-8">
+            <div class="inline-block bg-white/70 backdrop-blur-md px-6 py-3 rounded-3xl shadow-lg border border-purple-200">
+                <h1 class="text-2xl md:text-3xl font-extrabold text-purple-900 flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-wand-magic-sparkles text-purple-600"></i>
+                    <span>꿈 재료 통합 계산기</span>
+                    <i class="fa-solid fa-moon text-amber-400"></i>
+                </h1>
+                <p class="text-xs md:text-sm text-purple-700 mt-1">남은 꿈 개수를 입력하면 필요한 전체 재료를 한눈에 계산해 드립니다!</p>
+            </div>
+        </header>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <!-- Left Panel: Dream Recipe Inputs (8 cols) -->
+            <div id="left-panel" class="lg:col-span-7 xl:col-span-8 space-y-4">
+                
+                <!-- Quick Mode Selector & Action Buttons -->
+                <div class="bg-white/80 backdrop-blur-md p-4 rounded-2xl shadow-sm border border-white flex flex-wrap items-center justify-between gap-3">
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <span class="text-sm font-bold text-purple-900">입력 방식:</span>
+                        <button id="mode-remaining" onclick="setMode('remaining')" class="px-3 py-1.5 rounded-xl text-xs md:text-sm font-semibold transition bg-purple-600 text-white shadow-sm">
+                            남은 꿈 개수 직접 입력
+                        </button>
+                        <button id="mode-target" onclick="setMode('target')" class="px-3 py-1.5 rounded-xl text-xs md:text-sm font-semibold transition bg-slate-100 text-slate-600 hover:bg-slate-200">
+                            (현재 / 목표) 개수로 입력
+                        </button>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <button onclick="toggleChromaKeyMode()" class="px-3 py-1.5 rounded-xl text-xs md:text-sm font-bold bg-emerald-500 hover:bg-emerald-600 text-white shadow-md transition flex items-center gap-1.5">
+                            <i class="fa-solid fa-video"></i> 크로마키 모드
+                        </button>
+                        <button onclick="resetAllInputs()" class="px-3 py-1.5 rounded-xl text-xs md:text-sm font-semibold bg-rose-100 text-rose-700 hover:bg-rose-200 transition flex items-center gap-1">
+                            <i class="fa-solid fa-rotate-left"></i> 초기화
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Dream Cards List -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4" id="dream-cards-container">
+                    <!-- Dynamic rendering by JS -->
+                </div>
+            </div>
+
+            <!-- Right Panel: Total Summary (4 cols) -->
+            <div id="right-panel" class="lg:col-span-5 xl:col-span-4">
+                <!-- Chroma Control Bar (Hidden by default) -->
+                <div id="chroma-controls" class="hidden mb-3 bg-black/80 backdrop-blur-md p-3 rounded-2xl text-white flex items-center justify-between gap-2 shadow-xl border border-white/20">
+                    <div class="text-xs font-bold text-emerald-400 flex items-center gap-1.5">
+                        <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                        크로마키 모드 활성화됨
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                        <button onclick="setChromaBg('green')" class="px-2 py-1 bg-green-500 text-black text-xs font-bold rounded-lg hover:brightness-110">그린</button>
+                        <button onclick="setChromaBg('blue')" class="px-2 py-1 bg-blue-600 text-white text-xs font-bold rounded-lg hover:brightness-110">블루</button>
+                        <button onclick="setChromaBg('black')" class="px-2 py-1 bg-neutral-900 text-white border border-neutral-600 text-xs font-bold rounded-lg hover:bg-neutral-800">블랙</button>
+                        <button onclick="toggleInputsInChroma()" class="px-2 py-1 bg-slate-700 text-xs font-semibold rounded-lg hover:bg-slate-600" id="btn-toggle-inputs">입력창 숨기기</button>
+                        <button onclick="toggleChromaKeyMode()" class="px-2 py-1 bg-rose-600 text-xs font-bold rounded-lg hover:bg-rose-700">해제</button>
+                    </div>
+                </div>
+
+                <div id="summary-card-box" class="summary-card p-5 md:p-6 rounded-3xl shadow-xl sticky top-6">
+                    <div class="flex items-center justify-between mb-4 border-b border-purple-200 pb-3">
+                        <h2 class="text-xl font-extrabold text-purple-950 flex items-center gap-2">
+                            <i class="fa-solid fa-gem text-purple-600"></i> 필요 재료 총합
+                        </h2>
+                        <span id="total-dreams-count" class="text-xs bg-purple-100 text-purple-800 px-2.5 py-1 rounded-full font-bold">
+                            총 0개 남음
+                        </span>
+                    </div>
+
+                    <!-- Material Requirements Output -->
+                    <div class="space-y-3.5">
+                        <!-- Orange -->
+                        <div class="p-3.5 rounded-2xl bg-orange-soft border flex items-center justify-between">
+                            <div class="flex items-center gap-3">
+                                <div class="w-10 h-10 rounded-xl bg-orange-500 text-white flex items-center justify-center font-bold text-lg shadow-md shadow-orange-200">
+                                    <i class="fa-solid fa-sun"></i>
+                                </div>
+                                <div>
+                                    <div class="font-bold text-slate-800 text-lg">행복</div>
+                                    <div class="text-xs text-slate-500">주황색 재료</div>
+                                </div>
+                            </div>
+                            <div class="text-right">
+                                <span id="res-orange" class="text-2xl font-black text-orange-600">0</span>
+                                <span class="text-xs text-slate-500 font-semibold">개</span>
+                            </div>
+                        </div>
+
+                        <!-- Green -->
+                        <div class="p-3.5 rounded-2xl bg-green-soft border flex items-center justify-between">
+                            <div class="flex items-center gap-3">
+                                <div class="w-10 h-10 rounded-xl bg-emerald-500 text-white flex items-center justify-center font-bold text-lg shadow-md shadow-emerald-200">
+                                    <i class="fa-solid fa-leaf"></i>
+                                </div>
+                                <div>
+                                    <div class="font-bold text-slate-800 text-lg">여유</div>
+                                    <div class="text-xs text-slate-500">초록색 재료</div>
+                                </div>
+                            </div>
+                            <div class="text-right">
+                                <span id="res-green" class="text-2xl font-black text-emerald-600">0</span>
+                                <span class="text-xs text-slate-500 font-semibold">개</span>
+                            </div>
+                        </div>
+
+                        <!-- Blue -->
+                        <div class="p-3.5 rounded-2xl bg-blue-soft border flex items-center justify-between">
+                            <div class="flex items-center gap-3">
+                                <div class="w-10 h-10 rounded-xl bg-blue-500 text-white flex items-center justify-center font-bold text-lg shadow-md shadow-blue-200">
+                                    <i class="fa-solid fa-compass"></i>
+                                </div>
+                                <div>
+                                    <div class="font-bold text-slate-800 text-lg">모험</div>
+                                    <div class="text-xs text-slate-500">파란색 재료</div>
+                                </div>
+                            </div>
+                            <div class="text-right">
+                                <span id="res-blue" class="text-2xl font-black text-blue-600">0</span>
+                                <span class="text-xs text-slate-500 font-semibold">개</span>
+                            </div>
+                        </div>
+
+                        <!-- Red -->
+                        <div class="p-3.5 rounded-2xl bg-red-soft border flex items-center justify-between">
+                            <div class="flex items-center gap-3">
+                                <div class="w-10 h-10 rounded-xl bg-red-500 text-white flex items-center justify-center font-bold text-lg shadow-md shadow-red-200">
+                                    <i class="fa-solid fa-fire"></i>
+                                </div>
+                                <div>
+                                    <div class="font-bold text-slate-800 text-lg">용기</div>
+                                    <div class="text-xs text-slate-500">빨간색 재료</div>
+                                </div>
+                            </div>
+                            <div class="text-right">
+                                <span id="res-red" class="text-2xl font-black text-red-600">0</span>
+                                <span class="text-xs text-slate-500 font-semibold">개</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Copy Summary Button -->
+                    <button id="copy-btn" onclick="copySummaryToClipboard()" class="w-full mt-5 py-3 px-4 bg-purple-600 hover:bg-purple-700 text-white font-bold rounded-2xl shadow-lg shadow-purple-300 transition duration-200 flex items-center justify-center gap-2">
+                        <i class="fa-regular fa-copy"></i>
+                        <span>계산 결과 텍스트 복사</span>
+                    </button>
+
+                    <!-- Toast Notification -->
+                    <div id="toast" class="hidden mt-3 p-2 bg-purple-900 text-white text-center text-xs rounded-xl shadow">
+                        클립보드에 복사되었습니다!
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer id="footer-el" class="text-center text-xs text-purple-900/70 mt-8 py-3 font-medium">
+        꿈 재료 계산기 &bull; 방송용 스트리머 전용 가공 툴
+    </footer>
+
+    <script>
+        // Dream Definition Data (Recipe per 1 dream)
+        const DREAMS_DATA = [
+            {
+                id: 'happy',
+                name: '행복꿈',
+                icon: 'fa-sun',
+                iconColor: 'text-amber-500',
+                defaultMax: 483,
+                recipe: { orange: 4, green: 2, blue: 0, red: 2 }
+            },
+            {
+                id: 'fear',
+                name: '공포꿈',
+                icon: 'fa-ghost',
+                iconColor: 'text-indigo-400',
+                defaultMax: 542,
+                recipe: { orange: 0, green: 4, blue: 2, red: 6 }
+            },
+            {
+                id: 'adventure',
+                name: '모험꿈',
+                icon: 'fa-compass',
+                iconColor: 'text-blue-500',
+                defaultMax: 759,
+                recipe: { orange: 2, green: 0, blue: 6, red: 2 }
+            },
+            {
+                id: 'fantasy',
+                name: '환상꿈',
+                icon: 'fa-eye',
+                iconColor: 'text-purple-500',
+                defaultMax: 583,
+                recipe: { orange: 5, green: 3, blue: 0, red: 2 }
+            },
+            {
+                id: 'luck',
+                name: '행운꿈',
+                icon: 'fa-clover',
+                iconColor: 'text-emerald-500',
+                defaultMax: 198,
+                recipe: { orange: 5, green: 1, blue: 3, red: 6 }
+            },
+            {
+                id: 'perfect',
+                name: '완벽꿈',
+                icon: 'fa-crown',
+                iconColor: 'text-yellow-500',
+                defaultMax: 100,
+                recipe: { orange: 10, green: 10, blue: 10, red: 10 }
+            }
+        ];
+
+        let currentMode = 'remaining'; // 'remaining' or 'target'
+        let isChromaMode = false;
+        let chromaBgColor = 'black'; // 'green', 'blue', or 'black'
+        let isInputsHiddenInChroma = false;
+
+        // Chroma Mode Logic
+        function toggleChromaKeyMode() {
+            isChromaMode = !isChromaMode;
+            const chromaControls = document.getElementById('chroma-controls');
+            const leftPanel = document.getElementById('left-panel');
+            const rightPanel = document.getElementById('right-panel');
+            const header = document.querySelector('header');
+            const footer = document.getElementById('footer-el');
+
+            if (isChromaMode) {
+                setChromaBg(chromaBgColor);
+                chromaControls.classList.remove('hidden');
+            } else {
+                document.body.className = "p-3 md:p-6 text-slate-800 flex flex-col justify-between";
+                chromaControls.classList.add('hidden');
+                leftPanel.classList.remove('hidden');
+                header.classList.remove('hidden');
+                footer.classList.remove('hidden');
+                rightPanel.className = "lg:col-span-5 xl:col-span-4";
+            }
+        }
+
+        function setChromaBg(color) {
+            chromaBgColor = color;
+            if (!isChromaMode) return;
+
+            if (color === 'green') {
+                document.body.className = "p-3 md:p-6 text-slate-800 flex flex-col justify-between chroma-green";
+            } else if (color === 'blue') {
+                document.body.className = "p-3 md:p-6 text-slate-800 flex flex-col justify-between chroma-blue";
+            } else if (color === 'black') {
+                document.body.className = "p-3 md:p-6 text-slate-800 flex flex-col justify-between chroma-black";
+            }
+        }
+
+        function toggleInputsInChroma() {
+            isInputsHiddenInChroma = !isInputsHiddenInChroma;
+            const leftPanel = document.getElementById('left-panel');
+            const rightPanel = document.getElementById('right-panel');
+            const btn = document.getElementById('btn-toggle-inputs');
+
+            if (isInputsHiddenInChroma) {
+                leftPanel.classList.add('hidden');
+                rightPanel.className = "max-w-md mx-auto w-full";
+                btn.textContent = "입력창 보이기";
+                btn.classList.replace('bg-slate-700', 'bg-emerald-600');
+            } else {
+                leftPanel.classList.remove('hidden');
+                rightPanel.className = "lg:col-span-5 xl:col-span-4";
+                btn.textContent = "입력창 숨기기";
+                btn.classList.replace('bg-emerald-600', 'bg-slate-700');
+            }
+        }
+
+        // Render Dream Input Cards
+        function renderCards() {
+            const container = document.getElementById('dream-cards-container');
+            container.innerHTML = '';
+
+            DREAMS_DATA.forEach(dream => {
+                const card = document.createElement('div');
+                card.className = 'dream-card p-4 rounded-2xl shadow-sm border flex flex-col justify-between';
+                
+                card.innerHTML = `
+                    <div>
+                        <!-- Header -->
+                        <div class="flex items-center justify-between mb-2">
+                            <div class="flex items-center gap-2">
+                                <i class="fa-solid ${dream.icon} ${dream.iconColor} text-lg"></i>
+                                <span class="font-bold text-slate-800 text-base">${dream.name}</span>
+                            </div>
+                            <span class="text-xs bg-slate-100 text-slate-600 px-2 py-0.5 rounded-lg border border-slate-200">
+                                1개 조합법: 🍊${dream.recipe.orange} 🍃${dream.recipe.green} 🔹${dream.recipe.blue} 🔴${dream.recipe.red}
+                            </span>
+                        </div>
+
+                        <!-- Input Controls -->
+                        <div class="mt-3">
+                            <div class="remaining-input-group ${currentMode === 'remaining' ? '' : 'hidden'}">
+                                <label class="block text-xs font-semibold text-slate-500 mb-1">남은 필요한 꿈 개수</label>
+                                <div class="flex items-center gap-2">
+                                    <input type="number" min="0" id="rem-${dream.id}" placeholder="0" value="0"
+                                        oninput="calculateTotals()"
+                                        class="w-full px-3 py-2 border border-purple-200 rounded-xl focus:ring-2 focus:ring-purple-400 focus:outline-none font-bold text-slate-800 text-center text-lg bg-white">
+                                    <button onclick="setSampleRemaining('${dream.id}', ${dream.defaultMax})" class="text-xs whitespace-nowrap bg-purple-50 hover:bg-purple-100 text-purple-700 px-2.5 py-2 rounded-xl border border-purple-200 transition font-medium">
+                                        기본값 (${dream.defaultMax})
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="target-input-group ${currentMode === 'target' ? '' : 'hidden'}">
+                                <div class="grid grid-cols-2 gap-2">
+                                    <div>
+                                        <label class="block text-xs font-semibold text-slate-500 mb-1">현재 제작 개수</label>
+                                        <input type="number" min="0" id="cur-${dream.id}" placeholder="0" value="0"
+                                            oninput="calculateTotals()"
+                                            class="w-full px-2 py-1.5 border border-purple-200 rounded-xl focus:ring-2 focus:ring-purple-400 focus:outline-none font-bold text-slate-800 text-center bg-white">
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-semibold text-slate-500 mb-1">목표 전체 개수</label>
+                                        <input type="number" min="0" id="max-${dream.id}" placeholder="${dream.defaultMax}" value="${dream.defaultMax}"
+                                            oninput="calculateTotals()"
+                                            class="w-full px-2 py-1.5 border border-purple-200 rounded-xl focus:ring-2 focus:ring-purple-400 focus:outline-none font-bold text-purple-700 text-center bg-white">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        // Set Input Mode
+        function setMode(mode) {
+            currentMode = mode;
+            const btnRemaining = document.getElementById('mode-remaining');
+            const btnTarget = document.getElementById('mode-target');
+
+            if (mode === 'remaining') {
+                btnRemaining.className = "px-3 py-1.5 rounded-xl text-xs md:text-sm font-semibold transition bg-purple-600 text-white shadow-sm";
+                btnTarget.className = "px-3 py-1.5 rounded-xl text-xs md:text-sm font-semibold transition bg-slate-100 text-slate-600 hover:bg-slate-200";
+            } else {
+                btnTarget.className = "px-3 py-1.5 rounded-xl text-xs md:text-sm font-semibold transition bg-purple-600 text-white shadow-sm";
+                btnRemaining.className = "px-3 py-1.5 rounded-xl text-xs md:text-sm font-semibold transition bg-slate-100 text-slate-600 hover:bg-slate-200";
+            }
+
+            // Toggle input groups
+            document.querySelectorAll('.remaining-input-group').forEach(el => el.classList.toggle('hidden', mode !== 'remaining'));
+            document.querySelectorAll('.target-input-group').forEach(el => el.classList.toggle('hidden', mode !== 'target'));
+
+            calculateTotals();
+        }
+
+        // Quick set default max into remaining
+        function setSampleRemaining(id, val) {
+            const input = document.getElementById(`rem-${id}`);
+            if (input) {
+                input.value = val;
+                calculateTotals();
+            }
+        }
+
+        // Calculate material requirements
+        function calculateTotals() {
+            let totalOrange = 0;
+            let totalGreen = 0;
+            let totalBlue = 0;
+            let totalRed = 0;
+            let grandTotalDreamsLeft = 0;
+
+            DREAMS_DATA.forEach(dream => {
+                let neededCount = 0;
+
+                if (currentMode === 'remaining') {
+                    const inputVal = parseInt(document.getElementById(`rem-${dream.id}`).value) || 0;
+                    neededCount = Math.max(0, inputVal);
+                } else {
+                    const curVal = parseInt(document.getElementById(`cur-${dream.id}`).value) || 0;
+                    const maxVal = parseInt(document.getElementById(`max-${dream.id}`).value) || 0;
+                    neededCount = Math.max(0, maxVal - curVal);
+                }
+
+                grandTotalDreamsLeft += neededCount;
+                totalOrange += neededCount * dream.recipe.orange;
+                totalGreen += neededCount * dream.recipe.green;
+                totalBlue += neededCount * dream.recipe.blue;
+                totalRed += neededCount * dream.recipe.red;
+            });
+
+            // Animate and update UI
+            document.getElementById('res-orange').textContent = totalOrange.toLocaleString();
+            document.getElementById('res-green').textContent = totalGreen.toLocaleString();
+            document.getElementById('res-blue').textContent = totalBlue.toLocaleString();
+            document.getElementById('res-red').textContent = totalRed.toLocaleString();
+            document.getElementById('total-dreams-count').textContent = `총 ${grandTotalDreamsLeft.toLocaleString()}개 남음`;
+        }
+
+        // Reset inputs
+        function resetAllInputs() {
+            DREAMS_DATA.forEach(dream => {
+                const remInput = document.getElementById(`rem-${dream.id}`);
+                const curInput = document.getElementById(`cur-${dream.id}`);
+                const maxInput = document.getElementById(`max-${dream.id}`);
+                
+                if (remInput) remInput.value = 0;
+                if (curInput) curInput.value = 0;
+                if (maxInput) maxInput.value = dream.defaultMax;
+            });
+            calculateTotals();
+        }
+
+        // Copy summary to clipboard
+        function copySummaryToClipboard() {
+            const orange = document.getElementById('res-orange').textContent;
+            const green = document.getElementById('res-green').textContent;
+            const blue = document.getElementById('res-blue').textContent;
+            const red = document.getElementById('res-red').textContent;
+            const dreamsTotal = document.getElementById('total-dreams-count').textContent;
+
+            const textToCopy = `[꿈 제작 필요 재료 총합 - ${dreamsTotal}]\n` +
+                               `🔸 행복: ${orange}개\n` +
+                               `🌿 여유: ${green}개\n` +
+                               `🔹 모험: ${blue}개\n` +
+                               `🔴 용기: ${red}개`;
+
+            // Fallback for clipboard copy in nested iframe environments
+            const textArea = document.createElement("textarea");
+            textArea.value = textToCopy;
+            document.body.appendChild(textArea);
+            textArea.select();
+            try {
+                document.execCommand('copy');
+                showToast();
+            } catch (err) {
+                console.error('Copy failed', err);
+            }
+            document.body.removeChild(textArea);
+        }
+
+        function showToast() {
+            const toast = document.getElementById('toast');
+            toast.classList.remove('hidden');
+            setTimeout(() => {
+                toast.classList.add('hidden');
+            }, 2000);
+        }
+
+        // Init
+        window.onload = function() {
+            renderCards();
+            calculateTotals();
+        };
+    </script>
+</body>
+</html>
