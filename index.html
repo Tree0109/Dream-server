@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>꿈 재료 슬림 계산기 & 방송 위젯</title>
+  <title>꿈 재료 세로형 계산기 & 방송 위젯</title>
   <style>
     :root {
       --bg-color: #f3f0ff;
@@ -58,6 +58,10 @@
       color: #f3f4f6;
     }
 
+    body.chroma-active .dream-recipe-tag {
+      color: #9ca3af;
+    }
+
     body.chroma-active .dream-input-group label {
       color: #d1d5db;
     }
@@ -70,13 +74,13 @@
 
     .top-bar {
       width: 100%;
-      max-width: 800px;
+      max-width: 380px;
       display: flex;
-      justify-content: space-between;
-      align-items: center;
+      flex-direction: column;
+      gap: 8px;
       margin-bottom: 12px;
       background: var(--card-bg);
-      padding: 8px 14px;
+      padding: 10px 14px;
       border-radius: 10px;
       box-shadow: 0 2px 8px var(--shadow-color);
     }
@@ -85,6 +89,7 @@
       display: flex;
       gap: 6px;
       align-items: center;
+      justify-content: space-between;
     }
 
     .btn {
@@ -109,37 +114,37 @@
 
     .main-container {
       width: 100%;
-      max-width: 800px;
+      max-width: 380px;
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 10px;
       background: var(--card-bg);
-      padding: 16px;
+      padding: 14px;
       border-radius: 14px;
       box-shadow: 0 4px 16px var(--shadow-color);
     }
 
-    .grid-layout {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 8px;
-    }
-
-    /* 슬림 입력 카드 */
-    .dream-card {
-      background: #ffffff;
-      border: 1px solid var(--border-color);
-      border-radius: 8px;
-      padding: 8px 10px;
+    .vertical-layout {
       display: flex;
       flex-direction: column;
       gap: 6px;
     }
 
-    .dream-header {
+    /* 세로 슬림 입력 카드 */
+    .dream-card {
+      background: #ffffff;
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 8px 12px;
       display: flex;
       align-items: center;
       justify-content: space-between;
+    }
+
+    .dream-info {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
     }
 
     .dream-title {
@@ -150,29 +155,29 @@
       gap: 5px;
     }
 
+    .dream-recipe-tag {
+      font-size: 10px;
+      color: var(--text-sub);
+      font-weight: 500;
+    }
+
     .dream-input-group {
       display: flex;
       align-items: center;
-      justify-content: space-between;
       gap: 6px;
     }
 
-    .dream-input-group label {
-      font-size: 11px;
-      color: var(--text-sub);
-    }
-
     input[type="number"] {
-      width: 65px;
-      padding: 3px 6px;
-      font-size: 12px;
+      width: 70px;
+      padding: 4px 8px;
+      font-size: 13px;
       font-weight: 700;
       border: 1px solid var(--border-color);
-      border-radius: 4px;
+      border-radius: 6px;
       text-align: right;
     }
 
-    /* 슬림 재료 결과 영역 */
+    /* 세로 결과 영역 */
     .result-card {
       background: #ffffff;
       border: 1px solid var(--border-color);
@@ -180,7 +185,8 @@
       padding: 12px;
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 10px;
+      margin-top: 4px;
     }
 
     .result-header {
@@ -204,16 +210,10 @@
       border-radius: 12px;
     }
 
-    .material-list {
+    .material-grid {
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
+      grid-template-columns: repeat(2, 1fr);
       gap: 6px;
-    }
-
-    @media (max-width: 500px) {
-      .material-list {
-        grid-template-columns: repeat(2, 1fr);
-      }
     }
 
     .material-item {
@@ -234,12 +234,6 @@
     body.chroma-active .mat-green { background: rgba(56, 161, 105, 0.15); border-color: #38a169; }
     body.chroma-active .mat-blue { background: rgba(49, 130, 206, 0.15); border-color: #3182ce; }
     body.chroma-active .mat-red { background: rgba(229, 62, 62, 0.15); border-color: #e53e3e; }
-
-    .mat-info {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
 
     .mat-name {
       font-size: 13px;
@@ -268,7 +262,7 @@
 
   <div class="top-bar">
     <div class="toolbar-group">
-      <span style="font-size: 12px; font-weight: 700;">방송 설정:</span>
+      <span style="font-size: 12px; font-weight: 700;">배경:</span>
       <button class="btn btn-chroma-green" onclick="setChroma('#00FF00')">그린</button>
       <button class="btn btn-chroma-blue" onclick="setChroma('#0000FF')">블루</button>
       <button class="btn btn-chroma-black" onclick="setChroma('#000000')">블랙</button>
@@ -281,107 +275,99 @@
   </div>
 
   <div class="main-container">
-    <div class="grid-layout" id="inputGrid">
+    <div class="vertical-layout" id="inputGrid">
       <!-- 행복꿈 -->
       <div class="dream-card">
-        <div class="dream-header">
+        <div class="dream-info">
           <span class="dream-title">☀️ 행복꿈</span>
+          <span class="dream-recipe-tag">행복 4 · 여유 2 · 용기 2</span>
         </div>
         <div class="dream-input-group">
-          <label>남은 개수</label>
           <input type="number" id="dream_happy" value="0" min="0" oninput="calculate()">
         </div>
       </div>
 
       <!-- 공포꿈 -->
       <div class="dream-card">
-        <div class="dream-header">
+        <div class="dream-info">
           <span class="dream-title">👻 공포꿈</span>
+          <span class="dream-recipe-tag">여유 4 · 모험 2 · 용기 6</span>
         </div>
         <div class="dream-input-group">
-          <label>남은 개수</label>
           <input type="number" id="dream_fear" value="0" min="0" oninput="calculate()">
         </div>
       </div>
 
       <!-- 모험꿈 -->
       <div class="dream-card">
-        <div class="dream-header">
+        <div class="dream-info">
           <span class="dream-title">🧭 모험꿈</span>
+          <span class="dream-recipe-tag">행복 2 · 모험 6 · 용기 2</span>
         </div>
         <div class="dream-input-group">
-          <label>남은 개수</label>
           <input type="number" id="dream_adventure" value="0" min="0" oninput="calculate()">
         </div>
       </div>
 
       <!-- 환상꿈 -->
       <div class="dream-card">
-        <div class="dream-header">
+        <div class="dream-info">
           <span class="dream-title">👁️ 환상꿈</span>
+          <span class="dream-recipe-tag">행복 5 · 여유 3 · 용기 2</span>
         </div>
         <div class="dream-input-group">
-          <label>남은 개수</label>
           <input type="number" id="dream_fantasy" value="0" min="0" oninput="calculate()">
         </div>
       </div>
 
       <!-- 행운꿈 -->
       <div class="dream-card">
-        <div class="dream-header">
+        <div class="dream-info">
           <span class="dream-title">🍀 행운꿈</span>
+          <span class="dream-recipe-tag">행복 5 · 여유 1 · 모험 3 · 용기 6</span>
         </div>
         <div class="dream-input-group">
-          <label>남은 개수</label>
           <input type="number" id="dream_luck" value="0" min="0" oninput="calculate()">
         </div>
       </div>
 
       <!-- 완벽꿈 -->
       <div class="dream-card">
-        <div class="dream-header">
+        <div class="dream-info">
           <span class="dream-title">👑 완벽꿈</span>
+          <span class="dream-recipe-tag">행복 10 · 여유 10 · 모험 10 · 용기 10</span>
         </div>
         <div class="dream-input-group">
-          <label>남은 개수</label>
           <input type="number" id="dream_perfect" value="0" min="0" oninput="calculate()">
         </div>
       </div>
     </div>
 
-    <!-- 결과 슬림 바 -->
+    <!-- 결과 세로 슬림 바 -->
     <div class="result-card">
       <div class="result-header">
         <h2>💎 필요 재료 총합</h2>
-        <span class="total-badge" id="totalDreamCount">꿈 총 0개</span>
+        <span class="total-badge" id="totalDreamCount">총 0개</span>
       </div>
 
-      <div class="material-list">
+      <div class="material-grid">
         <div class="material-item mat-orange">
-          <div class="mat-info">
-            <span class="mat-name">행복</span>
-          </div>
+          <span class="mat-name">행복</span>
           <span class="mat-count" id="res_orange">0</span>
         </div>
 
         <div class="material-item mat-green">
-          <div class="mat-info">
-            <span class="mat-name">여유</span>
-          </div>
+          <span class="mat-name">여유</span>
           <span class="mat-count" id="res_green">0</span>
         </div>
 
         <div class="material-item mat-blue">
-          <div class="mat-info">
-            <span class="mat-name">모험</span>
-          </div>
+          <span class="mat-name">모험</span>
           <span class="mat-count" id="res_blue">0</span>
         </div>
 
         <div class="material-item mat-red">
-          <div class="mat-info">
-            <span class="mat-name">용기</span>
-          </div>
+          <span class="mat-name">용기</span>
           <span class="mat-count" id="res_red">0</span>
         </div>
       </div>
@@ -425,7 +411,7 @@
       document.getElementById('res_green').innerText = totalGreen.toLocaleString();
       document.getElementById('res_blue').innerText = totalBlue.toLocaleString();
       document.getElementById('res_red').innerText = totalRed.toLocaleString();
-      document.getElementById('totalDreamCount').innerText = `꿈 총 ${totalDreams.toLocaleString()}개`;
+      document.getElementById('totalDreamCount').innerText = '총 ' + totalDreams.toLocaleString() + '개';
     }
 
     function setChroma(color) {
