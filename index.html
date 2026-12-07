@@ -8,63 +8,72 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- FontAwesome Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <!-- Google Fonts (Gowun Batang / Noto Sans KR) -->
+    <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Noto+Sans+KR:wght@400;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Noto+Sans+KR:wght@400;600;700;800;900&display=swap" rel="stylesheet">
 
     <style>
+        /* Base page styling */
         body {
             font-family: 'Noto Sans KR', 'Gowun Dodum', sans-serif;
             background: linear-gradient(135deg, #e0c3fc 0%, #8ec5fc 100%);
             min-height: 100vh;
-            transition: background 0.3s ease;
+            transition: background-color 0.2s ease;
         }
-        .chroma-green {
+
+        /* Solid Chromakey / OBS Broadcast backgrounds */
+        body.chroma-active.chroma-green,
+        body.chroma-active.chroma-green::before,
+        body.chroma-active.chroma-green::after {
             background: #00FF00 !important;
+            background-image: none !important;
         }
-        .chroma-blue {
+
+        body.chroma-active.chroma-blue,
+        body.chroma-active.chroma-blue::before,
+        body.chroma-active.chroma-blue::after {
             background: #0000FF !important;
+            background-image: none !important;
         }
-        .chroma-black {
+
+        body.chroma-active.chroma-black,
+        body.chroma-active.chroma-black::before,
+        body.chroma-active.chroma-black::after {
             background: #000000 !important;
+            background-image: none !important;
         }
-        .chroma-text-shadow {
-            text-shadow: 2px 2px 4px rgba(0,0,0,0.8), -1px -1px 2px rgba(0,0,0,0.8);
-        }
+
         .dream-card {
-            background: rgba(255, 255, 255, 0.85);
+            background: rgba(255, 255, 255, 0.88);
             backdrop-filter: blur(10px);
-            border: 2px solid rgba(255, 255, 255, 0.6);
-            transition: all 0.25s ease-in-out;
+            border: 2px solid rgba(255, 255, 255, 0.7);
+            transition: all 0.2s ease-in-out;
         }
+
         .dream-card:hover {
-            transform: translateY(-3px);
-            box-shadow: 0 10px 25px -5px rgba(139, 92, 246, 0.3);
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px -5px rgba(139, 92, 246, 0.25);
         }
+
         .summary-card {
-            background: linear-gradient(145deg, rgba(255, 255, 255, 0.95), rgba(243, 232, 255, 0.95));
+            background: linear-gradient(145deg, rgba(255, 255, 255, 0.96), rgba(243, 232, 255, 0.96));
             border: 2px solid #c084fc;
         }
-        .color-orange { color: #f97316; }
+
         .bg-orange-soft { background-color: #fff7ed; border-color: #ffedd5; }
-        .color-green { color: #10b981; }
         .bg-green-soft { background-color: #ecfdf5; border-color: #d1fae5; }
-        .color-blue { color: #3b82f6; }
         .bg-blue-soft { background-color: #eff6ff; border-color: #dbeafe; }
-        .color-red { color: #ef4444; }
         .bg-red-soft { background-color: #fef2f2; border-color: #fee2e2; }
 
-        /* Custom scrollbar */
-        ::-webkit-scrollbar {
-            width: 8px;
+        /* Hide number input spinners for clean streamer UI */
+        input[type="number"]::-webkit-inner-spin-button,
+        input[type="number"]::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
         }
-        ::-webkit-scrollbar-track {
-            background: rgba(255, 255, 255, 0.3);
-        }
-        ::-webkit-scrollbar-thumb {
-            background: rgba(168, 85, 247, 0.5);
-            border-radius: 4px;
+        input[type="number"] {
+            -moz-appearance: textfield;
         }
     </style>
 </head>
@@ -72,65 +81,60 @@
 
     <div class="max-w-6xl mx-auto w-full">
         <!-- Header -->
-        <header class="text-center mb-6 md:mb-8">
-            <div class="inline-block bg-white/70 backdrop-blur-md px-6 py-3 rounded-3xl shadow-lg border border-purple-200">
+        <header id="app-header" class="text-center mb-6 md:mb-8">
+            <div class="inline-block bg-white/75 backdrop-blur-md px-6 py-3.5 rounded-3xl shadow-lg border border-purple-200">
                 <h1 class="text-2xl md:text-3xl font-extrabold text-purple-900 flex items-center justify-center gap-2">
                     <i class="fa-solid fa-wand-magic-sparkles text-purple-600"></i>
                     <span>꿈 재료 통합 계산기</span>
                     <i class="fa-solid fa-moon text-amber-400"></i>
                 </h1>
-                <p class="text-xs md:text-sm text-purple-700 mt-1">남은 꿈 개수를 입력하면 필요한 전체 재료를 한눈에 계산해 드립니다!</p>
+                <p class="text-xs md:text-sm text-purple-700 mt-1">남은 꿈 개수를 직접 입력하면 필요한 전체 재료를 한눈에 계산합니다.</p>
             </div>
         </header>
 
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-            <!-- Left Panel: Dream Recipe Inputs (8 cols) -->
+            <!-- Left Panel: Dream Recipe Inputs -->
             <div id="left-panel" class="lg:col-span-7 xl:col-span-8 space-y-4">
-                
-                <!-- Quick Mode Selector & Action Buttons -->
-                <div class="bg-white/80 backdrop-blur-md p-4 rounded-2xl shadow-sm border border-white flex flex-wrap items-center justify-between gap-3">
-                    <div class="flex items-center gap-2 flex-wrap">
-                        <span class="text-sm font-bold text-purple-900">입력 방식:</span>
-                        <button id="mode-remaining" onclick="setMode('remaining')" class="px-3 py-1.5 rounded-xl text-xs md:text-sm font-semibold transition bg-purple-600 text-white shadow-sm">
-                            남은 꿈 개수 직접 입력
-                        </button>
-                        <button id="mode-target" onclick="setMode('target')" class="px-3 py-1.5 rounded-xl text-xs md:text-sm font-semibold transition bg-slate-100 text-slate-600 hover:bg-slate-200">
-                            (현재 / 목표) 개수로 입력
-                        </button>
+                <!-- Top Action Bar -->
+                <div class="bg-white/85 backdrop-blur-md p-4 rounded-2xl shadow-sm border border-white flex flex-wrap items-center justify-between gap-3">
+                    <div class="text-sm font-bold text-purple-900 flex items-center gap-2">
+                        <i class="fa-solid fa-sliders text-purple-600"></i>
+                        <span>남은 꿈 개수 입력</span>
                     </div>
-                    <div class="flex items-center gap-2">
-                        <button onclick="toggleChromaKeyMode()" class="px-3 py-1.5 rounded-xl text-xs md:text-sm font-bold bg-emerald-500 hover:bg-emerald-600 text-white shadow-md transition flex items-center gap-1.5">
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <button type="button" onclick="toggleChromaKeyMode()" class="px-3.5 py-2 rounded-xl text-xs md:text-sm font-bold bg-emerald-500 hover:bg-emerald-600 text-white shadow-md transition flex items-center gap-1.5 cursor-pointer">
                             <i class="fa-solid fa-video"></i> 크로마키 모드
                         </button>
-                        <button onclick="resetAllInputs()" class="px-3 py-1.5 rounded-xl text-xs md:text-sm font-semibold bg-rose-100 text-rose-700 hover:bg-rose-200 transition flex items-center gap-1">
+                        <button type="button" onclick="resetAllInputs()" class="px-3.5 py-2 rounded-xl text-xs md:text-sm font-semibold bg-rose-100 text-rose-700 hover:bg-rose-200 transition flex items-center gap-1.5 cursor-pointer">
                             <i class="fa-solid fa-rotate-left"></i> 초기화
                         </button>
                     </div>
                 </div>
 
-                <!-- Dream Cards List -->
+                <!-- Dream Cards Container -->
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-4" id="dream-cards-container">
-                    <!-- Dynamic rendering by JS -->
+                    <!-- Populated dynamically via JavaScript -->
                 </div>
             </div>
 
-            <!-- Right Panel: Total Summary (4 cols) -->
+            <!-- Right Panel: Total Materials Summary -->
             <div id="right-panel" class="lg:col-span-5 xl:col-span-4">
-                <!-- Chroma Control Bar (Hidden by default) -->
-                <div id="chroma-controls" class="hidden mb-3 bg-black/80 backdrop-blur-md p-3 rounded-2xl text-white flex items-center justify-between gap-2 shadow-xl border border-white/20">
+                <!-- Chromakey Control Bar -->
+                <div id="chroma-controls" class="hidden mb-3 bg-neutral-900/95 backdrop-blur-md p-3 rounded-2xl text-white flex flex-wrap items-center justify-between gap-2 shadow-xl border border-white/20">
                     <div class="text-xs font-bold text-emerald-400 flex items-center gap-1.5">
                         <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
-                        크로마키 모드 활성화됨
+                        <span>방송 크로마키 모드</span>
                     </div>
-                    <div class="flex items-center gap-1.5">
-                        <button onclick="setChromaBg('green')" class="px-2 py-1 bg-green-500 text-black text-xs font-bold rounded-lg hover:brightness-110">그린</button>
-                        <button onclick="setChromaBg('blue')" class="px-2 py-1 bg-blue-600 text-white text-xs font-bold rounded-lg hover:brightness-110">블루</button>
-                        <button onclick="setChromaBg('black')" class="px-2 py-1 bg-neutral-900 text-white border border-neutral-600 text-xs font-bold rounded-lg hover:bg-neutral-800">블랙</button>
-                        <button onclick="toggleInputsInChroma()" class="px-2 py-1 bg-slate-700 text-xs font-semibold rounded-lg hover:bg-slate-600" id="btn-toggle-inputs">입력창 숨기기</button>
-                        <button onclick="toggleChromaKeyMode()" class="px-2 py-1 bg-rose-600 text-xs font-bold rounded-lg hover:bg-rose-700">해제</button>
+                    <div class="flex items-center gap-1.5 flex-wrap">
+                        <button type="button" onclick="setChromaBg('green')" class="px-2.5 py-1 bg-green-500 text-black text-xs font-bold rounded-lg hover:brightness-110 cursor-pointer">그린</button>
+                        <button type="button" onclick="setChromaBg('blue')" class="px-2.5 py-1 bg-blue-600 text-white text-xs font-bold rounded-lg hover:brightness-110 cursor-pointer">블루</button>
+                        <button type="button" onclick="setChromaBg('black')" class="px-2.5 py-1 bg-black text-white border border-neutral-600 text-xs font-bold rounded-lg hover:bg-neutral-800 cursor-pointer">블랙</button>
+                        <button type="button" id="btn-toggle-inputs" onclick="toggleInputsInChroma()" class="px-2.5 py-1 bg-slate-700 text-white text-xs font-semibold rounded-lg hover:bg-slate-600 cursor-pointer">입력창 숨기기</button>
+                        <button type="button" onclick="toggleChromaKeyMode()" class="px-2.5 py-1 bg-rose-600 text-white text-xs font-bold rounded-lg hover:bg-rose-700 cursor-pointer">해제</button>
                     </div>
                 </div>
 
+                <!-- Summary Box -->
                 <div id="summary-card-box" class="summary-card p-5 md:p-6 rounded-3xl shadow-xl sticky top-6">
                     <div class="flex items-center justify-between mb-4 border-b border-purple-200 pb-3">
                         <h2 class="text-xl font-extrabold text-purple-950 flex items-center gap-2">
@@ -141,18 +145,14 @@
                         </span>
                     </div>
 
-                    <!-- Material Requirements Output -->
+                    <!-- Material Totals (Labels strictly: 행복, 여유, 모험, 용기) -->
                     <div class="space-y-3.5">
-                        <!-- Orange -->
                         <div class="p-3.5 rounded-2xl bg-orange-soft border flex items-center justify-between">
                             <div class="flex items-center gap-3">
                                 <div class="w-10 h-10 rounded-xl bg-orange-500 text-white flex items-center justify-center font-bold text-lg shadow-md shadow-orange-200">
                                     <i class="fa-solid fa-sun"></i>
                                 </div>
-                                <div>
-                                    <div class="font-bold text-slate-800 text-lg">행복</div>
-                                    <div class="text-xs text-slate-500">주황색 재료</div>
-                                </div>
+                                <div class="font-extrabold text-slate-800 text-lg">행복</div>
                             </div>
                             <div class="text-right">
                                 <span id="res-orange" class="text-2xl font-black text-orange-600">0</span>
@@ -160,16 +160,12 @@
                             </div>
                         </div>
 
-                        <!-- Green -->
                         <div class="p-3.5 rounded-2xl bg-green-soft border flex items-center justify-between">
                             <div class="flex items-center gap-3">
                                 <div class="w-10 h-10 rounded-xl bg-emerald-500 text-white flex items-center justify-center font-bold text-lg shadow-md shadow-emerald-200">
                                     <i class="fa-solid fa-leaf"></i>
                                 </div>
-                                <div>
-                                    <div class="font-bold text-slate-800 text-lg">여유</div>
-                                    <div class="text-xs text-slate-500">초록색 재료</div>
-                                </div>
+                                <div class="font-extrabold text-slate-800 text-lg">여유</div>
                             </div>
                             <div class="text-right">
                                 <span id="res-green" class="text-2xl font-black text-emerald-600">0</span>
@@ -177,16 +173,12 @@
                             </div>
                         </div>
 
-                        <!-- Blue -->
                         <div class="p-3.5 rounded-2xl bg-blue-soft border flex items-center justify-between">
                             <div class="flex items-center gap-3">
                                 <div class="w-10 h-10 rounded-xl bg-blue-500 text-white flex items-center justify-center font-bold text-lg shadow-md shadow-blue-200">
                                     <i class="fa-solid fa-compass"></i>
                                 </div>
-                                <div>
-                                    <div class="font-bold text-slate-800 text-lg">모험</div>
-                                    <div class="text-xs text-slate-500">파란색 재료</div>
-                                </div>
+                                <div class="font-extrabold text-slate-800 text-lg">모험</div>
                             </div>
                             <div class="text-right">
                                 <span id="res-blue" class="text-2xl font-black text-blue-600">0</span>
@@ -194,16 +186,12 @@
                             </div>
                         </div>
 
-                        <!-- Red -->
                         <div class="p-3.5 rounded-2xl bg-red-soft border flex items-center justify-between">
                             <div class="flex items-center gap-3">
                                 <div class="w-10 h-10 rounded-xl bg-red-500 text-white flex items-center justify-center font-bold text-lg shadow-md shadow-red-200">
                                     <i class="fa-solid fa-fire"></i>
                                 </div>
-                                <div>
-                                    <div class="font-bold text-slate-800 text-lg">용기</div>
-                                    <div class="text-xs text-slate-500">빨간색 재료</div>
-                                </div>
+                                <div class="font-extrabold text-slate-800 text-lg">용기</div>
                             </div>
                             <div class="text-right">
                                 <span id="res-red" class="text-2xl font-black text-red-600">0</span>
@@ -213,13 +201,13 @@
                     </div>
 
                     <!-- Copy Summary Button -->
-                    <button id="copy-btn" onclick="copySummaryToClipboard()" class="w-full mt-5 py-3 px-4 bg-purple-600 hover:bg-purple-700 text-white font-bold rounded-2xl shadow-lg shadow-purple-300 transition duration-200 flex items-center justify-center gap-2">
+                    <button type="button" id="copy-btn" onclick="copySummaryToClipboard()" class="w-full mt-5 py-3 px-4 bg-purple-600 hover:bg-purple-700 text-white font-bold rounded-2xl shadow-lg shadow-purple-300 transition duration-200 flex items-center justify-center gap-2 cursor-pointer">
                         <i class="fa-regular fa-copy"></i>
                         <span>계산 결과 텍스트 복사</span>
                     </button>
 
-                    <!-- Toast Notification -->
-                    <div id="toast" class="hidden mt-3 p-2 bg-purple-900 text-white text-center text-xs rounded-xl shadow">
+                    <!-- Non-blocking Status Banner (no alert()) -->
+                    <div id="toast" class="hidden mt-3 p-2.5 bg-purple-900 text-white text-center text-xs font-semibold rounded-xl shadow">
                         클립보드에 복사되었습니다!
                     </div>
                 </div>
@@ -229,102 +217,180 @@
 
     <!-- Footer -->
     <footer id="footer-el" class="text-center text-xs text-purple-900/70 mt-8 py-3 font-medium">
-        꿈 재료 계산기 &bull; 방송용 스트리머 전용 가공 툴
+        꿈 재료 계산기 &bull; 방송용 스트리머 계산 도구
     </footer>
 
     <script>
-        // Dream Definition Data (Recipe per 1 dream)
+        /**
+         * Dream recipes per 1 dream unit based on the reference chart:
+         * 행복꿈: 행복 40, 여유 20, 모험 0, 용기 20
+         * 공포꿈: 행복 0, 여유 40, 모험 20, 용기 60
+         * 모험꿈: 행복 20, 여유 0, 모험 60, 용기 20
+         * 환상꿈: 행복 50, 여유 30, 모험 0, 용기 20
+         * 행운꿈: 행복 50, 여유 10, 모험 30, 용기 60
+         * 완벽꿈: 행복 100, 여유 100, 모험 100, 용기 100
+         */
         const DREAMS_DATA = [
             {
                 id: 'happy',
                 name: '행복꿈',
                 icon: 'fa-sun',
                 iconColor: 'text-amber-500',
-                defaultMax: 100 ,
-                recipe: { orange: 4, green: 2, blue: 0, red: 2 }
+                recipe: { orange: 40, green: 20, blue: 0, red: 20 }
             },
             {
                 id: 'fear',
                 name: '공포꿈',
                 icon: 'fa-ghost',
                 iconColor: 'text-indigo-400',
-                defaultMax: 100 ,
-                recipe: { orange: 0, green: 4, blue: 2, red: 6 }
+                recipe: { orange: 0, green: 40, blue: 20, red: 60 }
             },
             {
                 id: 'adventure',
                 name: '모험꿈',
                 icon: 'fa-compass',
                 iconColor: 'text-blue-500',
-                defaultMax: 100 ,
-                recipe: { orange: 2, green: 0, blue: 6, red: 2 }
+                recipe: { orange: 20, green: 0, blue: 60, red: 20 }
             },
             {
                 id: 'fantasy',
                 name: '환상꿈',
                 icon: 'fa-eye',
                 iconColor: 'text-purple-500',
-                defaultMax: 100 ,
-                recipe: { orange: 5, green: 3, blue: 0, red: 2 }
+                recipe: { orange: 50, green: 30, blue: 0, red: 20 }
             },
             {
                 id: 'luck',
                 name: '행운꿈',
                 icon: 'fa-clover',
                 iconColor: 'text-emerald-500',
-                defaultMax: 100 ,
-                recipe: { orange: 5, green: 1, blue: 3, red: 6 }
+                recipe: { orange: 50, green: 10, blue: 30, red: 60 }
             },
             {
                 id: 'perfect',
                 name: '완벽꿈',
                 icon: 'fa-crown',
                 iconColor: 'text-yellow-500',
-                defaultMax: 100 ,
-                recipe: { orange: 10, green: 10, blue: 10, red: 10 }
+                recipe: { orange: 100, green: 100, blue: 100, red: 100 }
             }
         ];
 
-        let currentMode = 'remaining'; // 'remaining' or 'target'
         let isChromaMode = false;
-        let chromaBgColor = 'black'; // 'green', 'blue', or 'black'
+        let chromaBgColor = 'black'; // Default solid chromakey color: 'green' | 'blue' | 'black'
         let isInputsHiddenInChroma = false;
 
-        // Chroma Mode Logic
+        /**
+         * Render dream input cards with zero default preset buttons or preset values.
+         */
+        function renderCards() {
+            try {
+                const container = document.getElementById('dream-cards-container');
+                if (!container) return;
+                container.innerHTML = '';
+
+                DREAMS_DATA.forEach(dream => {
+                    const card = document.createElement('div');
+                    card.className = 'dream-card p-4 rounded-2xl shadow-sm border flex flex-col justify-between';
+
+                    card.innerHTML = `
+                        <div>
+                            <div class="flex items-center justify-between gap-2 mb-2 flex-wrap">
+                                <div class="flex items-center gap-2">
+                                    <i class="fa-solid ${dream.icon} ${dream.iconColor} text-lg"></i>
+                                    <span class="font-bold text-slate-800 text-base">${dream.name}</span>
+                                </div>
+                                <span class="text-xs bg-slate-100 text-slate-600 px-2.5 py-0.5 rounded-lg border border-slate-200 font-medium">
+                                    1개당: 행복 ${dream.recipe.orange} · 여유 ${dream.recipe.green} · 모험 ${dream.recipe.blue} · 용기 ${dream.recipe.red}
+                                </span>
+                            </div>
+
+                            <div class="mt-3">
+                                <label for="rem-${dream.id}" class="block text-xs font-semibold text-slate-500 mb-1">남은 꿈 개수</label>
+                                <input
+                                    type="number"
+                                    min="0"
+                                    step="1"
+                                    id="rem-${dream.id}"
+                                    placeholder="0"
+                                    value="0"
+                                    oninput="calculateTotals()"
+                                    class="w-full px-3 py-2.5 border border-purple-200 rounded-xl focus:ring-2 focus:ring-purple-400 focus:outline-none font-extrabold text-slate-800 text-center text-lg bg-white"
+                                >
+                            </div>
+                        </div>
+                    `;
+                    container.appendChild(card);
+                });
+            } catch (error) {
+                console.error('Failed to render dream cards:', error);
+            }
+        }
+
+        /**
+         * Apply solid chromakey background class with !important rules.
+         */
+        function applyChromaClasses() {
+            const body = document.body;
+            body.classList.remove('chroma-active', 'chroma-green', 'chroma-blue', 'chroma-black');
+
+            if (isChromaMode) {
+                body.classList.add('chroma-active');
+                if (chromaBgColor === 'green') {
+                    body.classList.add('chroma-green');
+                } else if (chromaBgColor === 'blue') {
+                    body.classList.add('chroma-blue');
+                } else {
+                    body.classList.add('chroma-black');
+                }
+            }
+        }
+
+        /**
+         * Toggle Chromakey / OBS broadcast mode on or off.
+         */
         function toggleChromaKeyMode() {
             isChromaMode = !isChromaMode;
             const chromaControls = document.getElementById('chroma-controls');
             const leftPanel = document.getElementById('left-panel');
             const rightPanel = document.getElementById('right-panel');
-            const header = document.querySelector('header');
+            const header = document.getElementById('app-header');
             const footer = document.getElementById('footer-el');
+            const btnToggleInputs = document.getElementById('btn-toggle-inputs');
 
             if (isChromaMode) {
-                setChromaBg(chromaBgColor);
+                applyChromaClasses();
                 chromaControls.classList.remove('hidden');
             } else {
-                document.body.className = "p-3 md:p-6 text-slate-800 flex flex-col justify-between";
+                isInputsHiddenInChroma = false;
+                applyChromaClasses();
                 chromaControls.classList.add('hidden');
                 leftPanel.classList.remove('hidden');
                 header.classList.remove('hidden');
                 footer.classList.remove('hidden');
-                rightPanel.className = "lg:col-span-5 xl:col-span-4";
+                rightPanel.className = 'lg:col-span-5 xl:col-span-4';
+                if (btnToggleInputs) {
+                    btnToggleInputs.textContent = '입력창 숨기기';
+                    btnToggleInputs.classList.remove('bg-emerald-600');
+                    btnToggleInputs.classList.add('bg-slate-700');
+                }
             }
         }
 
+        /**
+         * Switch Chromakey background color ('green', 'blue', or 'black').
+         */
         function setChromaBg(color) {
             chromaBgColor = color;
-            if (!isChromaMode) return;
-
-            if (color === 'green') {
-                document.body.className = "p-3 md:p-6 text-slate-800 flex flex-col justify-between chroma-green";
-            } else if (color === 'blue') {
-                document.body.className = "p-3 md:p-6 text-slate-800 flex flex-col justify-between chroma-blue";
-            } else if (color === 'black') {
-                document.body.className = "p-3 md:p-6 text-slate-800 flex flex-col justify-between chroma-black";
+            if (!isChromaMode) {
+                isChromaMode = true;
+                document.getElementById('chroma-controls').classList.remove('hidden');
             }
+            applyChromaClasses();
         }
 
+        /**
+         * Toggle input cards visibility while in Chromakey mode so only the summary widget shows.
+         */
         function toggleInputsInChroma() {
             isInputsHiddenInChroma = !isInputsHiddenInChroma;
             const leftPanel = document.getElementById('left-panel');
@@ -333,193 +399,111 @@
 
             if (isInputsHiddenInChroma) {
                 leftPanel.classList.add('hidden');
-                rightPanel.className = "max-w-md mx-auto w-full";
-                btn.textContent = "입력창 보이기";
-                btn.classList.replace('bg-slate-700', 'bg-emerald-600');
+                rightPanel.className = 'max-w-md mx-auto w-full';
+                btn.textContent = '입력창 보이기';
+                btn.classList.remove('bg-slate-700');
+                btn.classList.add('bg-emerald-600');
             } else {
                 leftPanel.classList.remove('hidden');
-                rightPanel.className = "lg:col-span-5 xl:col-span-4";
-                btn.textContent = "입력창 숨기기";
-                btn.classList.replace('bg-emerald-600', 'bg-slate-700');
+                rightPanel.className = 'lg:col-span-5 xl:col-span-4';
+                btn.textContent = '입력창 숨기기';
+                btn.classList.remove('bg-emerald-600');
+                btn.classList.add('bg-slate-700');
             }
         }
 
-        // Render Dream Input Cards
-        function renderCards() {
-            const container = document.getElementById('dream-cards-container');
-            container.innerHTML = '';
-
-            DREAMS_DATA.forEach(dream => {
-                const card = document.createElement('div');
-                card.className = 'dream-card p-4 rounded-2xl shadow-sm border flex flex-col justify-between';
-                
-                card.innerHTML = `
-                    <div>
-                        <!-- Header -->
-                        <div class="flex items-center justify-between mb-2">
-                            <div class="flex items-center gap-2">
-                                <i class="fa-solid ${dream.icon} ${dream.iconColor} text-lg"></i>
-                                <span class="font-bold text-slate-800 text-base">${dream.name}</span>
-                            </div>
-                            <span class="text-xs bg-slate-100 text-slate-600 px-2 py-0.5 rounded-lg border border-slate-200">
-                                1개 조합법: 🍊${dream.recipe.orange} 🍃${dream.recipe.green} 🔹${dream.recipe.blue} 🔴${dream.recipe.red}
-                            </span>
-                        </div>
-
-                        <!-- Input Controls -->
-                        <div class="mt-3">
-                            <div class="remaining-input-group ${currentMode === 'remaining' ? '' : 'hidden'}">
-                                <label class="block text-xs font-semibold text-slate-500 mb-1">남은 필요한 꿈 개수</label>
-                                <div class="flex items-center gap-2">
-                                    <input type="number" min="0" id="rem-${dream.id}" placeholder="0" value="0"
-                                        oninput="calculateTotals()"
-                                        class="w-full px-3 py-2 border border-purple-200 rounded-xl focus:ring-2 focus:ring-purple-400 focus:outline-none font-bold text-slate-800 text-center text-lg bg-white">
-                                    <button onclick="setSampleRemaining('${dream.id}', ${dream.defaultMax})" class="text-xs whitespace-nowrap bg-purple-50 hover:bg-purple-100 text-purple-700 px-2.5 py-2 rounded-xl border border-purple-200 transition font-medium">
-                                        기본값 (${dream.defaultMax})
-                                    </button>
-                                </div>
-                            </div>
-
-                            <div class="target-input-group ${currentMode === 'target' ? '' : 'hidden'}">
-                                <div class="grid grid-cols-2 gap-2">
-                                    <div>
-                                        <label class="block text-xs font-semibold text-slate-500 mb-1">현재 제작 개수</label>
-                                        <input type="number" min="0" id="cur-${dream.id}" placeholder="0" value="0"
-                                            oninput="calculateTotals()"
-                                            class="w-full px-2 py-1.5 border border-purple-200 rounded-xl focus:ring-2 focus:ring-purple-400 focus:outline-none font-bold text-slate-800 text-center bg-white">
-                                    </div>
-                                    <div>
-                                        <label class="block text-xs font-semibold text-slate-500 mb-1">목표 전체 개수</label>
-                                        <input type="number" min="0" id="max-${dream.id}" placeholder="${dream.defaultMax}" value="${dream.defaultMax}"
-                                            oninput="calculateTotals()"
-                                            class="w-full px-2 py-1.5 border border-purple-200 rounded-xl focus:ring-2 focus:ring-purple-400 focus:outline-none font-bold text-purple-700 text-center bg-white">
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                `;
-                container.appendChild(card);
-            });
-        }
-
-        // Set Input Mode
-        function setMode(mode) {
-            currentMode = mode;
-            const btnRemaining = document.getElementById('mode-remaining');
-            const btnTarget = document.getElementById('mode-target');
-
-            if (mode === 'remaining') {
-                btnRemaining.className = "px-3 py-1.5 rounded-xl text-xs md:text-sm font-semibold transition bg-purple-600 text-white shadow-sm";
-                btnTarget.className = "px-3 py-1.5 rounded-xl text-xs md:text-sm font-semibold transition bg-slate-100 text-slate-600 hover:bg-slate-200";
-            } else {
-                btnTarget.className = "px-3 py-1.5 rounded-xl text-xs md:text-sm font-semibold transition bg-purple-600 text-white shadow-sm";
-                btnRemaining.className = "px-3 py-1.5 rounded-xl text-xs md:text-sm font-semibold transition bg-slate-100 text-slate-600 hover:bg-slate-200";
-            }
-
-            // Toggle input groups
-            document.querySelectorAll('.remaining-input-group').forEach(el => el.classList.toggle('hidden', mode !== 'remaining'));
-            document.querySelectorAll('.target-input-group').forEach(el => el.classList.toggle('hidden', mode !== 'target'));
-
-            calculateTotals();
-        }
-
-        // Quick set default max into remaining
-        function setSampleRemaining(id, val) {
-            const input = document.getElementById(`rem-${id}`);
-            if (input) {
-                input.value = val;
-                calculateTotals();
-            }
-        }
-
-        // Calculate material requirements
+        /**
+         * Calculate total materials required across all dreams.
+         */
         function calculateTotals() {
-            let totalOrange = 0;
-            let totalGreen = 0;
-            let totalBlue = 0;
-            let totalRed = 0;
-            let grandTotalDreamsLeft = 0;
+            try {
+                let totalOrange = 0;
+                let totalGreen = 0;
+                let totalBlue = 0;
+                let totalRed = 0;
+                let grandTotalDreamsLeft = 0;
 
-            DREAMS_DATA.forEach(dream => {
-                let neededCount = 0;
+                DREAMS_DATA.forEach(dream => {
+                    const inputEl = document.getElementById(`rem-${dream.id}`);
+                    const rawVal = inputEl ? parseInt(inputEl.value, 10) : 0;
+                    const neededCount = Number.isNaN(rawVal) ? 0 : Math.max(0, rawVal);
 
-                if (currentMode === 'remaining') {
-                    const inputVal = parseInt(document.getElementById(`rem-${dream.id}`).value) || 0;
-                    neededCount = Math.max(0, inputVal);
-                } else {
-                    const curVal = parseInt(document.getElementById(`cur-${dream.id}`).value) || 0;
-                    const maxVal = parseInt(document.getElementById(`max-${dream.id}`).value) || 0;
-                    neededCount = Math.max(0, maxVal - curVal);
-                }
+                    grandTotalDreamsLeft += neededCount;
+                    totalOrange += neededCount * dream.recipe.orange;
+                    totalGreen += neededCount * dream.recipe.green;
+                    totalBlue += neededCount * dream.recipe.blue;
+                    totalRed += neededCount * dream.recipe.red;
+                });
 
-                grandTotalDreamsLeft += neededCount;
-                totalOrange += neededCount * dream.recipe.orange;
-                totalGreen += neededCount * dream.recipe.green;
-                totalBlue += neededCount * dream.recipe.blue;
-                totalRed += neededCount * dream.recipe.red;
-            });
-
-            // Animate and update UI
-            document.getElementById('res-orange').textContent = totalOrange.toLocaleString();
-            document.getElementById('res-green').textContent = totalGreen.toLocaleString();
-            document.getElementById('res-blue').textContent = totalBlue.toLocaleString();
-            document.getElementById('res-red').textContent = totalRed.toLocaleString();
-            document.getElementById('total-dreams-count').textContent = `총 ${grandTotalDreamsLeft.toLocaleString()}개 남음`;
+                document.getElementById('res-orange').textContent = totalOrange.toLocaleString();
+                document.getElementById('res-green').textContent = totalGreen.toLocaleString();
+                document.getElementById('res-blue').textContent = totalBlue.toLocaleString();
+                document.getElementById('res-red').textContent = totalRed.toLocaleString();
+                document.getElementById('total-dreams-count').textContent = `총 ${grandTotalDreamsLeft.toLocaleString()}개 남음`;
+            } catch (error) {
+                console.error('Failed to calculate totals:', error);
+            }
         }
 
-        // Reset inputs
+        /**
+         * Reset all remaining dream count inputs back to 0.
+         */
         function resetAllInputs() {
             DREAMS_DATA.forEach(dream => {
                 const remInput = document.getElementById(`rem-${dream.id}`);
-                const curInput = document.getElementById(`cur-${dream.id}`);
-                const maxInput = document.getElementById(`max-${dream.id}`);
-                
-                if (remInput) remInput.value = 0;
-                if (curInput) curInput.value = 0;
-                if (maxInput) maxInput.value = dream.defaultMax;
+                if (remInput) {
+                    remInput.value = 0;
+                }
             });
             calculateTotals();
         }
 
-        // Copy summary to clipboard
+        /**
+         * Copy summary text using execCommand fallback for iframe/browser compatibility.
+         */
         function copySummaryToClipboard() {
-            const orange = document.getElementById('res-orange').textContent;
-            const green = document.getElementById('res-green').textContent;
-            const blue = document.getElementById('res-blue').textContent;
-            const red = document.getElementById('res-red').textContent;
-            const dreamsTotal = document.getElementById('total-dreams-count').textContent;
-
-            const textToCopy = `[꿈 제작 필요 재료 총합 - ${dreamsTotal}]\n` +
-                               `🔸 행복: ${orange}개\n` +
-                               `🌿 여유: ${green}개\n` +
-                               `🔹 모험: ${blue}개\n` +
-                               `🔴 용기: ${red}개`;
-
-            // Fallback for clipboard copy in nested iframe environments
-            const textArea = document.createElement("textarea");
-            textArea.value = textToCopy;
-            document.body.appendChild(textArea);
-            textArea.select();
             try {
+                const orange = document.getElementById('res-orange').textContent;
+                const green = document.getElementById('res-green').textContent;
+                const blue = document.getElementById('res-blue').textContent;
+                const red = document.getElementById('res-red').textContent;
+                const dreamsTotal = document.getElementById('total-dreams-count').textContent;
+
+                const textToCopy =
+                    `[꿈 제작 필요 재료 총합 - ${dreamsTotal}]\n` +
+                    `행복: ${orange}개\n` +
+                    `여유: ${green}개\n` +
+                    `모험: ${blue}개\n` +
+                    `용기: ${red}개`;
+
+                const textArea = document.createElement('textarea');
+                textArea.value = textToCopy;
+                textArea.setAttribute('readonly', '');
+                textArea.style.position = 'fixed';
+                textArea.style.left = '-9999px';
+                document.body.appendChild(textArea);
+                textArea.select();
                 document.execCommand('copy');
-                showToast();
-            } catch (err) {
-                console.error('Copy failed', err);
+                document.body.removeChild(textArea);
+
+                showToast('클립보드에 복사되었습니다!');
+            } catch (error) {
+                console.error('Failed to copy summary:', error);
+                showToast('복사에 실패했습니다.');
             }
-            document.body.removeChild(textArea);
         }
 
-        function showToast() {
+        function showToast(message) {
             const toast = document.getElementById('toast');
+            if (!toast) return;
+            toast.textContent = message;
             toast.classList.remove('hidden');
             setTimeout(() => {
                 toast.classList.add('hidden');
             }, 2000);
         }
 
-        // Init
-        window.onload = function() {
+        window.onload = function () {
             renderCards();
             calculateTotals();
         };
